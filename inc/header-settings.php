@@ -640,13 +640,22 @@ function lightning_child_filter_header_class_names( $class_names ) {
 add_filter( 'lightning_get_class_names', 'lightning_child_filter_header_class_names' );
 
 /**
+ * Whether the front-page header overlays the content.
+ *
+ * @return bool
+ */
+function lightning_child_is_transparent_front_header() {
+	return is_front_page() && get_theme_mod( 'lightning_child_header_transparent_front_page', false );
+}
+
+/**
  * Add state classes used by the header CSS.
  *
  * @param string[] $classes Existing body classes.
  * @return string[]
  */
 function lightning_child_add_header_body_classes( $classes ) {
-	if ( is_front_page() && get_theme_mod( 'lightning_child_header_transparent_front_page', false ) ) {
+	if ( lightning_child_is_transparent_front_header() ) {
 		$classes[] = 'lightning-child-transparent-header';
 		if ( get_theme_mod( 'lightning_child_header_transparent_gradient', false ) ) {
 			$classes[] = 'lightning-child-transparent-header-gradient';
@@ -823,7 +832,7 @@ function lightning_child_render_header_extra() {
 add_action( 'lightning_site_header_logo_after', 'lightning_child_render_header_extra', 10 );
 
 /**
- * Enable or disable Lightning's existing scroll state handler.
+ * Configure Lightning's existing scroll state handler.
  *
  * @param array<string, mixed> $options Lightning JavaScript options.
  * @return array<string, mixed>
@@ -833,6 +842,11 @@ function lightning_child_filter_header_scroll_options( $options ) {
 		get_theme_mod( 'lightning_child_header_scroll_layout', 'nav-only' )
 	);
 	$options['header_scroll'] = 'none' !== $scroll_layout;
+
+	if ( lightning_child_is_transparent_front_header() ) {
+		// The absolute header already overlays the page, so fixing it frees no space.
+		$options['add_header_offset_margin'] = false;
+	}
 
 	return $options;
 }
